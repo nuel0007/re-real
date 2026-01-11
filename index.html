@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jigsaw Puzzle Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-box .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .login-box input::placeholder {
+            color: #888;
+        }
+
+        .login-box input:focus {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.3);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(243, 156, 18, 0.4);
+        }
+
+        /* Game Container */
+        .game-container {
+            display: none;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .player-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .player-name {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #aaa;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-btn {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .header-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Level Selection */
+        .level-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .level-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            overflow: hidden;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .level-card.easy {
+            border-color: #2ecc71;
+        }
+
+        .level-card.medium {
+            border-color: #f39c12;
+        }
+
+        .level-card.hard {
+            border-color: #e74c3c;
+        }
+
+        .level-card.active {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(243, 156, 18, 0.5);
+        }
+
+        .level-preview {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+
+        .level-info h3 {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .level-info .difficulty {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .badge-easy {
+            background: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+        }
+
+        .badge-medium {
+            background: rgba(243, 156, 18, 0.3);
+            color: #f39c12;
+        }
+
+        .badge-hard {
+            background: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+        }
+
+        /* Puzzle Area */
+        .puzzle-section {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .puzzle-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            font-size: 1.1em;
+        }
+
+        .hint-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .puzzle-wrapper {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .puzzle-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            display: inline-block;
+        }
+
+        .puzzle-board {
+            display: grid;
+            gap: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .puzzle-piece {
+            background-size: cover;
+            background-position: center;
+            cursor: grab;
+            transition: all 0.2s ease;
+            border-radius: 3px;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .puzzle-piece.selected {
+            box-shadow: 0 0 20px #f39c12;
+            transform: scale(1.1);
+            z-index: 20;
+        }
+
+        .puzzle-piece.correct {
+            box-shadow: 0 0 10px #2ecc71;
+        }
+
+        .puzzle-piece.dragging {
+            opacity: 0.8;
+            cursor: grabbing;
+        }
+
+        /* Reference Image */
+        .reference-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .reference-container h4 {
+            margin-bottom: 15px;
+            text-align: center;
+            color: #aaa;
+        }
+
+        .reference-image {
+            max-width: 250px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Leaderboard Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #e74c3c;
+            transform: rotate(90deg);
+        }
+
+        .leaderboard-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .leaderboard-item.top-1 {
+            background: linear-gradient(45deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1));
+            border: 1px solid gold;
+        }
+
+        .leaderboard-item.top-2 {
+            background: linear-gradient(45deg, rgba(192, 192, 192, 0.2), rgba(192, 192, 192, 0.1));
+            border: 1px solid silver;
+        }
+
+        .leaderboard-item.top-3 {
+            background: linear-gradient(45deg, rgba(205, 127, 50, 0.2), rgba(205, 127, 50, 0.1));
+            border: 1px solid #cd7f32;
+        }
+
+        .rank {
+            font-size: 1.5em;
+            font-weight: bold;
+            width: 40px;
+            text-align: center;
+        }
+
+        .rank-1 { color: gold; }
+        .rank-2 { color: silver; }
+        .rank-3 { color: #cd7f32; }
+
+        .player-score-info {
+            flex: 1;
+        }
+
+        .player-score-name {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .player-score-time {
+            font-size: 0.85em;
+            color: #aaa;
+        }
+
+        .score-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        /* Win Modal */
+        .win-modal .modal {
+            text-align: center;
+        }
+
+        .win-modal h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .win-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+        }
+
+        .win-stat {
+            text-align: center;
+        }
+
+        .win-stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .win-stat-label {
+            color: #aaa;
+        }
+
+        .win-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .win-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .next-level-btn {
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            color: white;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 2000;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                top: 100vh;
+                transform: rotate(720deg);
+            }
+        }
+
+        /* Empty leaderboard state */
+        .empty-leaderboard {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .empty-leaderboard i {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .game-stats {
+                justify-content: center;
+            }
+
+            .puzzle-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .reference-image {
+                max-width: 200px;
+            }
+
+            .win-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <h1>🧩 Jigsaw</h1>
+            <p class="subtitle">Test your puzzle-solving skills!</p>
+            <input type="text" id="usernameInput" placeholder="Enter your username" maxlength="20">
+            <button class="login-btn" onclick="login()">Start Playing</button>
+        </div>
+    </div>
+
+    <!-- Game Page -->
+    <div class="game-container" id="gamePage">
+        <!-- Header -->
+        <div class="game-header">
+            <div class="player-info">
+                <div class="player-avatar" id="playerAvatar">J</div>
+                <div>
+                    <div class="player-name" id="playerName">Player</div>
+                    <div style="color: #aaa; font-size: 0.9em;">Puzzle Master</div>
+                </div>
+            </div>
+            <div class="game-stats">
+                <div class="stat">
+                    <div class="stat-value" id="timerDisplay">00:00</div>
+                    <div class="stat-label">Time</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="movesDisplay">0</div>
+                    <div class="stat-label">Moves</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="bestScore">--</div>
+                    <div class="stat-label">Best Time</div>
+                </div>
+            </div>
+            <div class="header-buttons">
+                <button class="header-btn leaderboard-btn" onclick="showLeaderboard()">🏆 Leaderboard</button>
+                <button class="header-btn logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Level Selection -->
+        <div class="level-selection" id="levelSelection">
+            <div class="level-card easy" onclick="selectLevel(1)">
+                <img src="redact.img.jpg" alt="Level 1" class="level-preview">
+                <div class="level-info">
+                    <h3>Level 1</h3>
+                    <div class="difficulty">3x3 Grid (9 pieces)</div>
+                    <span class="level-badge badge-easy">Easy</span>
+                </div>
+            </div>
+            <div class="level-card medium" onclick="selectLevel(2)">
+                <img src="karm.img.jpg" alt="Level 2" class="level-preview">
+                <div class="level-info">
+                    <h3>Level 2</h3>
+                    <div class="difficulty">4x4 Grid (16 pieces)</div>
+                    <span class="level-badge badge-medium">Medium</span>
+                </div>
+            </div>
+            <div class="level-card hard" onclick="selectLevel(3)">
+                <img src="cheaze.img.jpg" alt="Level 3" class="level-preview">
+                <div class="level-info">
+                    <h3>Level 3</h3>
+                    <div class="difficulty">5x5 Grid (25 pieces)</div>
+                    <span class="level-badge badge-hard">Hard</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Puzzle Section -->
+        <div class="puzzle-section" id="puzzleSection">
+            <div class="puzzle-controls">
+                <button class="control-btn back-btn" onclick="backToLevels()">← Back to Levels</button>
+                <div>
+                    <button class="control-btn hint-btn" onclick="toggleHint()">💡 Show Hint</button>
+                    <button class="control-btn start-btn" onclick="shufflePuzzle()">🔀 Shuffle</button>
+                </div>
+            </div>
+            <div class="puzzle-wrapper">
+                <div class="puzzle-container">
+                    <div class="puzzle-board" id="puzzleBoard"></div>
+                </div>
+                <div class="reference-container" id="hintContainer" style="display: none;">
+                    <h4>Reference Image</h4>
+                    <img src="" alt="Reference" class="reference-image" id="referenceImage">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div class="modal-overlay" id="leaderboardModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>🏆 Leaderboard</h2>
+                <button class="close-btn" onclick="closeLeaderboard()">&times;</button>
+            </div>
+            <div class="leaderboard-tabs">
+                <button class="tab-btn active" onclick="switchTab(1)">Easy</button>
+                <button class="tab-btn" onclick="switchTab(2)">Medium</button>
+                <button class="tab-btn" onclick="switchTab(3)">Hard</button>
+            </div>
+            <ul class="leaderboard-list" id="leaderboardList"></ul>
+        </div>
+    </div>
+
+    <!-- Win Modal -->
+    <div class="modal-overlay win-modal" id="winModal">
+        <div class="modal">
+            <h2>🎉 Congratulations!</h2>
+            <p>You completed the puzzle!</p>
+            <div class="win-stats">
+                <div class="win-stat">
+                    <div class="win-stat-value" id="winTime">00:00</div>
+                    <div class="win-stat-label">Time</div>
+                </div>
+                <div class="win-stat">
+                    <div class="win-stat-value" id="winMoves">0</div>
+                    <div class="win-stat-label">Moves</div>
+                </div>
+            </div>
+            <div class="win-buttons">
+                <button class="win-btn play-again-btn" onclick="playAgain()">Play Again</button>
+                <button class="win-btn next-level-btn" id="nextLevelBtn" onclick="nextLevel()">Next Level →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Configuration
+        const levelConfig = {
+            1: { 
+                grid: 3, 
+                image: 'redact.img.jpg',
+                name: 'Easy'
+            },
+            2: { 
+                grid: 4, 
+                image: 'karm.img.jpg',
+                name: 'Medium'
+            },
+            3: { 
+                grid: 5, 
+                image: 'cheaze.img.jpg',
+                name: 'Hard'
+            }
+        };
+
+        // Game State
+        let currentUser = null;
+        let currentLevel = 1;
+        let pieces = [];
+        let selectedPiece = null;
+        let moves = 0;
+        let timer = null;
+        let seconds = 0;
+        let gameStarted = false;
+        let hintVisible = false;
+
+        // Initialize
+        document.getElementById('usernameInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+
+        // Login Function
+        function login() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (username.length < 2) {
+                alert('Please enter a username (at least 2 characters)');
+                return;
+            }
+            
+            currentUser = username;
+            document.getElementById('playerName').textContent = username;
+            document.getElementById('playerAvatar').textContent = username.charAt(0).toUpperCase();
+            
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('gamePage').style.display = 'block';
+            
+            updateBestScore();
+        }
+
+        // Logout Function
+        function logout() {
+            stopTimer();
+            currentUser = null;
+            document.getElementById('usernameInput').value = '';
+            document.getElementById('gamePage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            backToLevels();
+        }
+
+        // Select Level
+        function selectLevel(level) {
+            currentLevel = level;
+            
+            // Update UI
+            document.querySelectorAll('.level-card').forEach(card => card.classList.remove('active'));
+            document.querySelectorAll('.level-card')[level - 1].classList.add('active');
+            
+            // Show puzzle section
+            document.getElementById('levelSelection').style.display = 'none';
+            document.getElementById('puzzleSection').style.display = 'block';
+            
+            // Setup puzzle
+            setupPuzzle();
+            updateBestScore();
+        }
+
+        // Setup Puzzle
+        function setupPuzzle() {
+            const config = levelConfig[currentLevel];
+            const board = document.getElementById('puzzleBoard');
+            const pieceSize = Math.min(400 / config.grid, 80);
+            
+            board.style.gridTemplateColumns = `repeat(${config.grid}, ${pieceSize}px)`;
+            board.innerHTML = '';
+            pieces = [];
+            
+            // Create pieces
+            for (let i = 0; i < config.grid * config.grid; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                piece.style.width = `${pieceSize}px`;
+                piece.style.height = `${pieceSize}px`;
+                
+                const row = Math.floor(i / config.grid);
+                const col = i % config.grid;
+                
+                piece.style.backgroundImage = `url(${config.image})`;
+                piece.style.backgroundSize = `${pieceSize * config.grid}px ${pieceSize * config.grid}px`;
+                piece.style.backgroundPosition = `-${col * pieceSize}px -${row * pieceSize}px`;
+                
+                piece.dataset.correctIndex = i;
+                piece.dataset.currentIndex = i;
+                
+                piece.addEventListener('click', () => handlePieceClick(piece));
+                piece.addEventListener('dragstart', handleDragStart);
+                piece.addEventListener('dragover', handleDragOver);
+                piece.addEventListener('drop', handleDrop);
+                piece.addEventListener('dragend', handleDragEnd);
+                piece.draggable = true;
+                
+                pieces.push(piece);
+                board.appendChild(piece);
+            }
+            
+            // Update reference image
+            document.getElementById('referenceImage').src = config.image;
+            
+            // Reset game state
+            resetGame();
+            shufflePuzzle();
+        }
+
+        // Shuffle Puzzle
+        function shufflePuzzle() {
+            resetGame();
+            
+            const board = document.getElementById('puzzleBoard');
+            
+            // Fisher-Yates shuffle
+            for (let i = pieces.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+            }
+            
+            // Update DOM
+            board.innerHTML = '';
+            pieces.forEach((piece, index) => {
+                piece.dataset.currentIndex = index;
+                board.appendChild(piece);
+            });
+            
+            gameStarted = true;
+            startTimer();
+        }
+
+        // Handle Piece Click
+        function handlePieceClick(piece) {
+            if (!gameStarted) return;
+            
+            if (selectedPiece === null) {
+                selectedPiece = piece;
+                piece.classList.add('selected');
+            } else if (selectedPiece === piece) {
+                piece.classList.remove('selected');
+                selectedPiece = null;
+            } else {
+                swapPieces(selectedPiece, piece);
+                selectedPiece.classList.remove('selected');
+                selectedPiece = null;
+            }
+        }
+
+        // Drag and Drop Handlers
+        let draggedPiece = null;
+
+        function handleDragStart(e) {
+            if (!gameStarted) {
+                e.preventDefault();
+                return;
+            }
+            draggedPiece = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            if (draggedPiece && draggedPiece !== this) {
+                swapPieces(draggedPiece, this);
+            }
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            draggedPiece = null;
+        }
+
+        // Swap Pieces
+        function swapPieces(piece1, piece2) {
+            const board = document.getElementById('puzzleBoard');
+            const index1 = pieces.indexOf(piece1);
+            const index2 = pieces.indexOf(piece2);
+            
+            // Swap in array
+            [pieces[index1], pieces[index2]] = [pieces[index2], pieces[index1]];
+            
+            // Update data attributes
+            piece1.dataset.currentIndex = index2;
+            piece2.dataset.currentIndex = index1;
+            
+            // Swap in DOM
+            const temp = document.createElement('div');
+            board.insertBefore(temp, piece1);
+            board.insertBefore(piece1, piece2);
+            board.insertBefore(piece2, temp);
+            board.removeChild(temp);
+            
+            moves++;
+            document.getElementById('movesDisplay').textContent = moves;
+            
+            // Check for correct positions
+            checkCorrectPositions();
+            
+            // Check win
+            checkWin();
+        }
+
+        // Check Correct Positions
+        function checkCorrectPositions() {
+            pieces.forEach((piece, index) => {
+                if (parseInt(piece.dataset.correctIndex) === index) {
+                    piece.classList.add('correct');
+                } else {
+                    piece.classList.remove('correct');
+                }
+            });
+        }
+
+        // Check Win
+        function checkWin() {
+            const isWin = pieces.every((piece, index) => 
+                parseInt(piece.dataset.correctIndex) === index
+            );
+            
+            if (isWin) {
+                gameStarted = false;
+                stopTimer();
+                
+                // Save score
+                saveScore();
+                
+                // Show win modal
+                document.getElementById('winTime').textContent = formatTime(seconds);
+                document.getElementById('winMoves').textContent = moves;
+                
+                // Hide next level button if on last level
+                document.getElementById('nextLevelBtn').style.display = 
+                    currentLevel < 3 ? 'inline-block' : 'none';
+                
+                document.getElementById('winModal').style.display = 'flex';
+                
+                // Confetti!
+                createConfetti();
+            }
+        }
+
+        // Timer Functions
+        function startTimer() {
+            stopTimer();
+            seconds = 0;
+            updateTimerDisplay();
+            timer = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').textContent = formatTime(seconds);
+        }
+
+        function formatTime(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Reset Game
+        function resetGame() {
+            stopTimer();
+            gameStarted = false;
+            moves = 0;
+            seconds = 0;
+            document.getElementById('movesDisplay').textContent = '0';
+            document.getElementById('timerDisplay').textContent = '00:00';
+            
+            if (selectedPiece) {
+                selectedPiece.classList.remove('selected');
+                selectedPiece = null;
+            }
+            
+            pieces.forEach(piece => piece.classList.remove('correct'));
+        }
+
+        // Toggle Hint
+        function toggleHint() {
+            hintVisible = !hintVisible;
+            document.getElementById('hintContainer').style.display = 
+                hintVisible ? 'block' : 'none';
+        }
+
+        // Back to Levels
+        function backToLevels() {
+            stopTimer();
+            document.getElementById('puzzleSection').style.display = 'none';
+            document.getElementById('levelSelection').style.display = 'grid';
+            document.getElementById('hintContainer').style.display = 'none';
+            hintVisible = false;
+        }
+
+        // Save Score
+        function saveScore() {
+            const scores = JSON.parse(localStorage.getItem('jigsawScores') || '{}');
+            const levelKey = `level${currentLevel}`;
+            
+            if (!scores[levelKey]) {
+                scores[levelKey] = [];
+            }
+            
+            scores[levelKey].push({
+                username: currentUser,
+                time: seconds,
+                moves: moves,
+                date: new Date().toISOString()
+            });
+            
+            // Sort by time and keep top 10
+            scores[levelKey].sort((a, b) => a.time - b.time);
+            scores[levelKey] = scores[levelKey].slice(0, 10);
+            
+            localStorage.setItem('jigsawScores', JSON.stringify(scores));
+            updateBestScore();
+        }
+
+        // Update Best Score
+        function updateBestScore() {
+            const scores = JSON.parse(localStorage.getItem('jigsawScores') || '{}');
+            const levelKey = `level${currentLevel}`;
+            
+            if (scores[levelKey] && scores[levelKey].length > 0) {
+                const userBest = scores[levelKey].find(s => s.username === currentUser);
+                if (userBest) {
+                    document.getElementById('bestScore').textContent = formatTime(userBest.time);
+                } else {
+                    document.getElementById('bestScore').textContent = '--';
+                }
+            } else {
+                document.getElementById('bestScore').textContent = '--';
+            }
+        }
+
+        // Leaderboard Functions
+        function showLeaderboard() {
+            document.getElementById('leaderboardModal').style.display = 'flex';
+            switchTab(currentLevel);
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('leaderboardModal').style.display = 'none';
+        }
+
+        function switchTab(level) {
+            document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index === level - 1);
+            });
+            
+            renderLeaderboard(level);
+        }
+
+        function renderLeaderboard(level) {
+            const scores = JSON.parse(localStorage.getItem('jigsawScores') || '{}');
+            const levelKey = `level${level}`;
+            const list = document.getElementById('leaderboardList');
+            
+            if (!scores[levelKey] || scores[levelKey].length === 0) {
+                list.innerHTML = `
+                    <div class="empty-leaderboard">
+                        <div style="font-size: 3em; margin-bottom: 15px;">🏆</div>
+                        <p>No scores yet!</p>
+                        <p style="font-size: 0.9em;">Be the first to complete this level!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = scores[levelKey].map((score, index) => {
+                const rankClass = index < 3 ? `top-${index + 1}` : '';
+                const rankNumClass = index < 3 ? `rank-${index + 1}` : '';
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+                
+                return `
+                    <li class="leaderboard-item ${rankClass}">
+                        <div class="rank ${rankNumClass}">${medal}</div>
+                        <div class="player-score-info">
+                            <div class="player-score-name">${score.username}</div>
+                            <div class="player-score-time">${score.moves} moves</div>
+                        </div>
+                        <div class="score-value">${formatTime(score.time)}</div>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        // Win Modal Functions
+        function playAgain() {
+            document.getElementById('winModal').style.display = 'none';
+            shufflePuzzle();
+        }
+
+        function nextLevel() {
+            document.getElementById('winModal').style.display = 'none';
+            if (currentLevel < 3) {
+                selectLevel(currentLevel + 1);
+            }
+        }
+
+        // Confetti Effect
+        function createConfetti() {
+            const colors = ['#f39c12', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6', '#1abc9c'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = confetti.style.width;
+                    confetti.style.animationDuration = Math.random() * 2 + 2 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 50);
+            }
+        }
+
+        // Close modals on outside click
+        document.getElementById('leaderboardModal').addEventListener('click', (e) => {
+            if (e.target.id === 'leaderboardModal') closeLeaderboard();
+        });
+
+        document.getElementById('winModal').addEventListener('click', (e) => {
+            if (e.target.id === 'winModal') {
+                document.getElementById('winModal').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
